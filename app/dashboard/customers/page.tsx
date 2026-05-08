@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function CustomersPage() {
@@ -38,6 +39,9 @@ export default async function CustomersPage() {
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   Email
                 </th>
+                <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                  Perfil
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 dark:divide-gray-800 bg-white dark:bg-gray-900">
@@ -56,12 +60,20 @@ export default async function CustomersPage() {
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                       {c.email ?? "—"}
                     </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-center">
+                      <Link
+                        href={`/dashboard/customers/${c.id}`}
+                        className="text-indigo-600 hover:text-indigo-500 text-sm font-medium"
+                      >
+                        Ver perfil →
+                      </Link>
+                    </td>
                   </tr>
                 ))
               ) : (
                 <tr>
                   <td
-                    colSpan={4}
+                    colSpan={5}
                     className="px-6 py-12 text-center text-sm text-gray-500 dark:text-gray-400"
                   >
                     No hay clientes registrados aún.

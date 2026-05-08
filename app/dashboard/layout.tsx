@@ -85,6 +85,12 @@ export default async function DashboardLayout({
               >
                 Traslados
               </Link>
+              <Link
+                href="/dashboard/reports"
+                className="text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
+              >
+                Reportes
+              </Link>
             </nav>
           </div>
 
