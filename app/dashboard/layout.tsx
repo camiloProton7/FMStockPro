@@ -68,6 +68,12 @@ export default async function DashboardLayout({
                 Clientes
               </Link>
               <Link
+                href="/pos"
+                className="text-sm font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400"
+              >
+                💰 POS
+              </Link>
+              <Link
                 href="/dashboard/transfers"
                 className="text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
               >
