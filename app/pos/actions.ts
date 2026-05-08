@@ -216,6 +216,153 @@ export async function getWarehouseProducts(query?: string) {
   }));
 }
 
+// ---------- Repair Defect ----------
+export async function repairDefect(defectId: string): Promise<DefectResult> {
+  const supabase = await createClient();
+  try {
+    const { warehouseId } = await getProfileWarehouse();
+
+    // Fetch the defect to get product_id and verify warehouse access
+    const { data: defect, error: fetchErr } = await supabase
+      .from("defect_products")
+      .select("id, product_id, warehouse_id, status")
+      .eq("id", defectId)
+      .eq("warehouse_id", warehouseId)
+      .single();
+
+    if (fetchErr || !defect) {
+      return { success: false, error: "Novedad no encontrada o no tenés acceso." };
+    }
+
+    if (defect.status !== "pending") {
+      return { success: false, error: "Solo se pueden reparar novedades pendientes." };
+    }
+
+    // Mark as repaired
+    const { error: updateErr } = await supabase
+      .from("defect_products")
+      .update({ status: "repaired", repaired_at: new Date().toISOString() })
+      .eq("id", defectId);
+
+    if (updateErr) {
+      return { success: false, error: "Error al reparar: " + updateErr.message };
+    }
+
+    // Return product to stock (+1)
+    const { data: inv } = await supabase
+      .from("inventory")
+      .select("id, quantity")
+      .eq("product_id", defect.product_id)
+      .eq("warehouse_id", warehouseId)
+      .maybeSingle();
+
+    if (inv) {
+      await supabase
+        .from("inventory")
+        .update({ quantity: inv.quantity + 1 })
+        .eq("id", inv.id);
+    } else {
+      // Create inventory row if it doesn't exist
+      await supabase.from("inventory").insert({
+        product_id: defect.product_id,
+        warehouse_id: warehouseId,
+        quantity: 1,
+      });
+    }
+
+    revalidatePath("/dashboard/defects", "layout");
+    revalidatePath("/pos", "layout");
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err.message ?? "Error inesperado" };
+  }
+}
+
+// ---------- Discard Defect ----------
+export async function discardDefect(defectId: string): Promise<DefectResult> {
+  const supabase = await createClient();
+  try {
+    const { warehouseId } = await getProfileWarehouse();
+
+    const { data: defect, error: fetchErr } = await supabase
+      .from("defect_products")
+      .select("id, warehouse_id, status")
+      .eq("id", defectId)
+      .eq("warehouse_id", warehouseId)
+      .single();
+
+    if (fetchErr || !defect) {
+      return { success: false, error: "Novedad no encontrada o no tenés acceso." };
+    }
+
+    if (defect.status !== "pending") {
+      return { success: false, error: "Solo se pueden descartar novedades pendientes." };
+    }
+
+    const { error: updateErr } = await supabase
+      .from("defect_products")
+      .update({ status: "discarded", discarded_at: new Date().toISOString() })
+      .eq("id", defectId);
+
+    if (updateErr) {
+      return { success: false, error: "Error al descartar: " + updateErr.message };
+    }
+
+    revalidatePath("/dashboard/defects", "layout");
+    revalidatePath("/pos", "layout");
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err.message ?? "Error inesperado" };
+  }
+}
+
+// ---------- Get Defects (with product & warehouse info) ----------
+export type DefectRow = {
+  id: string;
+  product_id: string;
+  warehouse_id: string;
+  reason: string;
+  status: "pending" | "repaired" | "discarded";
+  repaired_at: string | null;
+  discarded_at: string | null;
+  created_at: string;
+  product_sku: string;
+  product_name: string;
+  warehouse_name: string;
+  warehouse_type: "main" | "satellite";
+};
+
+export async function getDefects(status?: "pending" | "repaired" | "discarded"): Promise<DefectRow[]> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return [];
+
+  let q = supabase
+    .from("defect_products")
+    .select("id, product_id, warehouse_id, reason, status, repaired_at, discarded_at, created_at, products!inner(sku, name), warehouses!inner(name, type)")
+    .order("created_at", { ascending: false });
+
+  if (status) {
+    q = q.eq("status", status);
+  }
+
+  const { data } = await q.limit(100);
+  return (data ?? []).map((row: any) => ({
+    id: row.id,
+    product_id: row.product_id,
+    warehouse_id: row.warehouse_id,
+    reason: row.reason,
+    status: row.status,
+    repaired_at: row.repaired_at,
+    discarded_at: row.discarded_at,
+    created_at: row.created_at,
+    product_sku: row.products?.sku ?? "—",
+    product_name: row.products?.name ?? "—",
+    warehouse_name: row.warehouses?.name ?? "—",
+    warehouse_type: row.warehouses?.type ?? "satellite",
+  }));
+}
+
 // ---------- Get Today's Sales ----------
 export async function getTodaysSales() {
   const supabase = await createClient();

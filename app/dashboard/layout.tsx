@@ -74,6 +74,12 @@ export default async function DashboardLayout({
                 💰 POS
               </Link>
               <Link
+                href="/dashboard/defects"
+                className="text-sm font-medium text-amber-600 hover:text-amber-500 dark:text-amber-400"
+              >
+                ⚠️ Novedades
+              </Link>
+              <Link
                 href="/dashboard/transfers"
                 className="text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
               >
