@@ -543,6 +543,47 @@ export type Database = {
           }
         ]
       }
+      telegram_users: {
+        Row: {
+          telegram_id: number
+          chat_id: number
+          user_id: string | null
+          verification_code: string | null
+          is_linked: boolean
+          subscribed_alerts: boolean
+          created_at: string
+          linked_at: string | null
+        }
+        Insert: {
+          telegram_id: number
+          chat_id: number
+          user_id?: string | null
+          verification_code?: string | null
+          is_linked?: boolean
+          subscribed_alerts?: boolean
+          created_at?: string
+          linked_at?: string | null
+        }
+        Update: {
+          telegram_id?: number
+          chat_id?: number
+          user_id?: string | null
+          verification_code?: string | null
+          is_linked?: boolean
+          subscribed_alerts?: boolean
+          created_at?: string
+          linked_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "telegram_users_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
     }
     Views: {}
     Functions: {
