@@ -145,7 +145,7 @@ export default function DefectsPage() {
         <Card><CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-green-600 dark:text-green-400">🔧 Reparados</CardTitle></CardHeader><CardContent><p className="text-3xl font-bold text-gray-900 dark:text-gray-100">{defects.filter(d => d.status === "repaired").length}</p></CardContent></Card>
         <Card><CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-red-600 dark:text-red-400">🗑️ Descartados</CardTitle></CardHeader><CardContent><p className="text-3xl font-bold text-gray-900 dark:text-gray-100">{defects.filter(d => d.status === "discarded").length}</p></CardContent></Card>
       </div>
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v ?? "pending")}>
         <TabsList>
           <TabsTrigger value="pending">Pendientes ({defects.filter(d => d.status === "pending").length})</TabsTrigger>
           <TabsTrigger value="all">Historial ({defects.length})</TabsTrigger>

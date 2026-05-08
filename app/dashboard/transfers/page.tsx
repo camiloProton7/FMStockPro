@@ -303,7 +303,7 @@ export default function TransfersPage() {
           <div className="space-y-4">
             <div>
               <Label>Bodega origen</Label>
-              <Select value={fromWh} onValueChange={setFromWh}>
+              <Select value={fromWh} onValueChange={(v) => setFromWh(v ?? "")}>
                 <SelectTrigger><SelectValue placeholder="Selecciona origen..." /></SelectTrigger>
                 <SelectContent>
                   {warehouses.filter(w => w.type === "main").map(w => (
@@ -314,7 +314,7 @@ export default function TransfersPage() {
             </div>
             <div>
               <Label>Bodega destino</Label>
-              <Select value={toWh} onValueChange={setToWh}>
+              <Select value={toWh} onValueChange={(v) => setToWh(v ?? "")}>
                 <SelectTrigger><SelectValue placeholder="Selecciona destino..." /></SelectTrigger>
                 <SelectContent>
                   {warehouses.filter(w => w.type === "satellite").map(w => (
@@ -325,7 +325,7 @@ export default function TransfersPage() {
             </div>
             <div>
               <Label>Producto</Label>
-              <Select value={selectedProduct} onValueChange={setSelectedProduct} disabled={!fromWh || srcProducts.length === 0}>
+              <Select value={selectedProduct} onValueChange={(v) => setSelectedProduct(v ?? "")} disabled={!fromWh || srcProducts.length === 0}>
                 <SelectTrigger>
                   <SelectValue placeholder={!fromWh ? "Primero elige origen" : srcProducts.length === 0 ? "Sin stock disponible" : "Selecciona producto..."} />
                 </SelectTrigger>
