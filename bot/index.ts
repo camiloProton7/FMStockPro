@@ -9,6 +9,7 @@ import {
   novedadesCommand,
   agregarCommand,
   reporteCommand,
+  trasladosCommand,
   alertasCommand,
 } from "./commands";
 
@@ -35,6 +36,7 @@ export function createBot(): Bot {
   bot.command("novedades", requireLink, novedadesCommand);
   bot.command("agregar", requireLink, agregarCommand);
   bot.command("reporte", requireLink, reporteCommand);
+  bot.command("traslados", requireLink, trasladosCommand);
   bot.command("alertas", requireLink, alertasCommand);
 
   // ── Fallback for unknown commands ──

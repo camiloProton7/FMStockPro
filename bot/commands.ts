@@ -53,6 +53,7 @@ export async function startCommand(ctx: Context) {
       "💰 /ventas — Resumen de ventas del día\n" +
       "🧾 /creditos — Clientes con crédito pendiente\n" +
       "⚠️ /novedades — Productos con novedad\n" +
+      "🔄 /traslados — Traslados pendientes\n" +
       "📊 /reporte — Enlace al dashboard web\n\n" +
       "*Vinculación:*\n" +
       "🔗 /vincular — Vincular tu cuenta de Telegram con StockPro\n\n" +
@@ -504,6 +505,95 @@ export async function reporteCommand(ctx: Context) {
       "• 🔄 Transferencias",
     { parse_mode: "Markdown", link_preview_options: { is_disabled: true } },
   );
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// /traslados — pending incoming transfers for the linked user's warehouse
+// ──────────────────────────────────────────────────────────────────────────────
+
+export async function trasladosCommand(ctx: Context) {
+  const userId = (ctx as any).stockproUserId as string;
+  if (!userId) return;
+
+  const supabase = createAdminClient();
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("warehouse_id, role")
+    .eq("id", userId)
+    .single();
+
+  if (!profile?.warehouse_id) {
+    return ctx.reply("❌ No tenés una bodega asignada.");
+  }
+
+  // For satellite users: show incoming transfers to their warehouse
+  // For admin/main users: show all active transfers
+  let query = supabase
+    .from("inventory_transfers")
+    .select(
+      "id, quantity, status, created_at, products(name, sku), from_wh:warehouses!inventory_transfers_from_warehouse_id_fkey(name), to_wh:warehouses!inventory_transfers_to_warehouse_id_fkey(name)",
+    )
+    .in("status", ["pending", "in_transit"])
+    .order("created_at", { ascending: false })
+    .limit(10);
+
+  // Satellite users only see transfers TO their warehouse
+  if (profile.role !== "admin") {
+    // Check if user is in main warehouse
+    const { data: wh } = await supabase
+      .from("warehouses")
+      .select("type")
+      .eq("id", profile.warehouse_id)
+      .single();
+
+    if (wh?.type !== "main") {
+      query = query.eq("to_warehouse_id", profile.warehouse_id);
+    }
+  }
+
+  const { data: transfers, error } = await query;
+
+  if (error) {
+    console.error("Transfers query error:", error);
+    return ctx.reply("❌ Error al consultar traslados.");
+  }
+
+  if (!transfers || transfers.length === 0) {
+    return ctx.reply(
+      "🔄 *Traslados Pendientes*\n\nNo hay traslados pendientes o en tránsito para tu bodega. ✅",
+      { parse_mode: "Markdown" },
+    );
+  }
+
+  const statusMap: Record<string, string> = {
+    pending: "⏳ Pendiente",
+    in_transit: "🚚 En tránsito",
+  };
+
+  const lines: string[] = ["🔄 *Traslados Activos*\n"];
+
+  for (const t of transfers) {
+    const p = t.products as any;
+    const from = (t.from_wh as any)?.name ?? "—";
+    const to = (t.to_wh as any)?.name ?? "—";
+    const status = statusMap[t.status] ?? t.status;
+    const date = new Date(t.created_at).toLocaleDateString("es-CO", {
+      day: "2-digit",
+      month: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+    lines.push(
+      `📦 *${p?.name ?? "—"}* \\(${p?.sku ?? "—"}\\) — ${t.quantity} uds`,
+      `   ${from} → ${to}  |  ${status}`,
+      `   _${date}_`,
+      "",
+    );
+  }
+
+  return ctx.reply(lines.join("\n"), { parse_mode: "MarkdownV2" });
 }
 
 // ──────────────────────────────────────────────────────────────────────────────

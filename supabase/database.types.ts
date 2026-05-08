@@ -451,6 +451,8 @@ export type Database = {
           product_id: string
           quantity: number
           status: "pending" | "in_transit" | "completed" | "cancelled"
+          created_by: string | null
+          received_at: string | null
           created_at: string
         }
         Insert: {
@@ -460,6 +462,8 @@ export type Database = {
           product_id: string
           quantity: number
           status?: "pending" | "in_transit" | "completed" | "cancelled"
+          created_by?: string | null
+          received_at?: string | null
           created_at?: string
         }
         Update: {
@@ -469,6 +473,8 @@ export type Database = {
           product_id?: string
           quantity?: number
           status?: "pending" | "in_transit" | "completed" | "cancelled"
+          created_by?: string | null
+          received_at?: string | null
           created_at?: string
         }
         Relationships: [
@@ -622,6 +628,10 @@ export type Database = {
       touch_inventory_updated_at: {
         Args: Record<string, never>
         Returns: unknown
+      }
+      process_transfer_receipt: {
+        Args: { p_transfer_id: string }
+        Returns: undefined
       }
     }
     Enums: {
