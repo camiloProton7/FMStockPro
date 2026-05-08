@@ -14,7 +14,7 @@ export type Database = {
           id: string
           full_name: string
           avatar_url: string | null
-          role: "admin" | "manager" | "operator" | "viewer"
+          role: "admin" | "manager" | "operator" | "pos_operator" | "viewer"
           phone: string | null
           warehouse_id: string | null
           created_at: string
@@ -24,7 +24,7 @@ export type Database = {
           id: string
           full_name: string
           avatar_url?: string | null
-          role?: "admin" | "manager" | "operator" | "viewer"
+          role?: "admin" | "manager" | "operator" | "pos_operator" | "viewer"
           phone?: string | null
           warehouse_id?: string | null
           created_at?: string
@@ -34,7 +34,7 @@ export type Database = {
           id?: string
           full_name?: string
           avatar_url?: string | null
-          role?: "admin" | "manager" | "operator" | "viewer"
+          role?: "admin" | "manager" | "operator" | "pos_operator" | "viewer"
           phone?: string | null
           warehouse_id?: string | null
           created_at?: string
@@ -558,6 +558,14 @@ export type Database = {
         Args: { wid: string }
         Returns: boolean
       }
+      get_user_role: {
+        Args: Record<string, never>
+        Returns: "admin" | "manager" | "operator" | "pos_operator" | "viewer" | null
+      }
+      is_admin: {
+        Args: Record<string, never>
+        Returns: boolean
+      }
       update_updated_at_column: {
         Args: Record<string, never>
         Returns: unknown
@@ -576,7 +584,7 @@ export type Database = {
       }
     }
     Enums: {
-      user_role: "admin" | "manager" | "operator" | "viewer"
+      user_role: "admin" | "manager" | "operator" | "pos_operator" | "viewer"
       warehouse_type: "main" | "satellite"
       sale_status: "pending" | "paid" | "credit"
       payment_method: "cash" | "card" | "transfer" | "nequi" | "mixed"
