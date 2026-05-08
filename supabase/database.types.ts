@@ -14,8 +14,9 @@ export type Database = {
           id: string
           full_name: string
           avatar_url: string | null
-          role: 'admin' | 'manager' | 'operator' | 'viewer'
+          role: "admin" | "manager" | "operator" | "viewer"
           phone: string | null
+          warehouse_id: string | null
           created_at: string
           updated_at: string
         }
@@ -23,8 +24,9 @@ export type Database = {
           id: string
           full_name: string
           avatar_url?: string | null
-          role?: 'admin' | 'manager' | 'operator' | 'viewer'
+          role?: "admin" | "manager" | "operator" | "viewer"
           phone?: string | null
+          warehouse_id?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -32,8 +34,9 @@ export type Database = {
           id?: string
           full_name?: string
           avatar_url?: string | null
-          role?: 'admin' | 'manager' | 'operator' | 'viewer'
+          role?: "admin" | "manager" | "operator" | "viewer"
           phone?: string | null
+          warehouse_id?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -44,115 +47,65 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "users"
             referencedColumns: ["id"]
-          }
-        ]
-      }
-      categories: {
-        Row: {
-          id: string
-          name: string
-          description: string | null
-          parent_id: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          name: string
-          description?: string | null
-          parent_id?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          name?: string
-          description?: string | null
-          parent_id?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: [
+          },
           {
-            foreignKeyName: "categories_parent_id_fkey"
-            columns: ["parent_id"]
+            foreignKeyName: "fk_profiles_warehouse"
+            columns: ["warehouse_id"]
             isOneToOne: false
-            referencedRelation: "categories"
+            referencedRelation: "warehouses"
             referencedColumns: ["id"]
           }
         ]
-      }
-      suppliers: {
-        Row: {
-          id: string
-          name: string
-          contact_name: string | null
-          email: string | null
-          phone: string | null
-          address: string | null
-          tax_id: string | null
-          notes: string | null
-          is_active: boolean
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          name: string
-          contact_name?: string | null
-          email?: string | null
-          phone?: string | null
-          address?: string | null
-          tax_id?: string | null
-          notes?: string | null
-          is_active?: boolean
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          name?: string
-          contact_name?: string | null
-          email?: string | null
-          phone?: string | null
-          address?: string | null
-          tax_id?: string | null
-          notes?: string | null
-          is_active?: boolean
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: []
       }
       warehouses: {
         Row: {
           id: string
           name: string
-          code: string
-          address: string | null
-          is_active: boolean
+          type: "main" | "satellite"
           created_at: string
-          updated_at: string
         }
         Insert: {
           id?: string
           name: string
-          code: string
-          address?: string | null
-          is_active?: boolean
+          type?: "main" | "satellite"
           created_at?: string
-          updated_at?: string
         }
         Update: {
           id?: string
           name?: string
-          code?: string
-          address?: string | null
-          is_active?: boolean
+          type?: "main" | "satellite"
           created_at?: string
-          updated_at?: string
         }
         Relationships: []
+      }
+      categories: {
+        Row: {
+          id: string
+          name: string
+          warehouse_id: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          name: string
+          warehouse_id: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          warehouse_id?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "categories_warehouse_id_fkey"
+            columns: ["warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id"]
+          }
+        ]
       }
       products: {
         Row: {
@@ -160,54 +113,30 @@ export type Database = {
           sku: string
           name: string
           description: string | null
+          price: number
+          cost: number
           category_id: string | null
-          supplier_id: string | null
-          unit: string
-          unit_price: number
-          cost_price: number
-          min_stock: number
-          max_stock: number
-          barcode: string | null
-          image_url: string | null
-          is_active: boolean
           created_at: string
-          updated_at: string
         }
         Insert: {
           id?: string
           sku: string
           name: string
           description?: string | null
+          price?: number
+          cost?: number
           category_id?: string | null
-          supplier_id?: string | null
-          unit?: string
-          unit_price?: number
-          cost_price?: number
-          min_stock?: number
-          max_stock?: number
-          barcode?: string | null
-          image_url?: string | null
-          is_active?: boolean
           created_at?: string
-          updated_at?: string
         }
         Update: {
           id?: string
           sku?: string
           name?: string
           description?: string | null
+          price?: number
+          cost?: number
           category_id?: string | null
-          supplier_id?: string | null
-          unit?: string
-          unit_price?: number
-          cost_price?: number
-          min_stock?: number
-          max_stock?: number
-          barcode?: string | null
-          image_url?: string | null
-          is_active?: boolean
           created_at?: string
-          updated_at?: string
         }
         Relationships: [
           {
@@ -215,13 +144,6 @@ export type Database = {
             columns: ["category_id"]
             isOneToOne: false
             referencedRelation: "categories"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "products_supplier_id_fkey"
-            columns: ["supplier_id"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
             referencedColumns: ["id"]
           }
         ]
@@ -232,10 +154,7 @@ export type Database = {
           product_id: string
           warehouse_id: string
           quantity: number
-          reserved: number
-          available: number
-          last_counted_at: string | null
-          created_at: string
+          min_stock: number
           updated_at: string
         }
         Insert: {
@@ -243,9 +162,7 @@ export type Database = {
           product_id: string
           warehouse_id: string
           quantity?: number
-          reserved?: number
-          last_counted_at?: string | null
-          created_at?: string
+          min_stock?: number
           updated_at?: string
         }
         Update: {
@@ -253,9 +170,7 @@ export type Database = {
           product_id?: string
           warehouse_id?: string
           quantity?: number
-          reserved?: number
-          last_counted_at?: string | null
-          created_at?: string
+          min_stock?: number
           updated_at?: string
         }
         Relationships: [
@@ -275,234 +190,355 @@ export type Database = {
           }
         ]
       }
-      stock_movements: {
+      customers: {
+        Row: {
+          id: string
+          name: string
+          doc_type: string
+          doc_number: string
+          phone: string | null
+          email: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          name: string
+          doc_type?: string
+          doc_number: string
+          phone?: string | null
+          email?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          doc_type?: string
+          doc_number?: string
+          phone?: string | null
+          email?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      sales: {
+        Row: {
+          id: string
+          pos_warehouse_id: string
+          customer_id: string | null
+          total: number
+          status: "pending" | "paid" | "credit"
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          pos_warehouse_id: string
+          customer_id?: string | null
+          total?: number
+          status?: "pending" | "paid" | "credit"
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          pos_warehouse_id?: string
+          customer_id?: string | null
+          total?: number
+          status?: "pending" | "paid" | "credit"
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_pos_warehouse_id_fkey"
+            columns: ["pos_warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      sale_items: {
+        Row: {
+          id: string
+          sale_id: string
+          product_id: string
+          quantity: number
+          unit_price: number
+          subtotal: number
+        }
+        Insert: {
+          id?: string
+          sale_id: string
+          product_id: string
+          quantity: number
+          unit_price: number
+        }
+        Update: {
+          id?: string
+          sale_id?: string
+          product_id?: string
+          quantity?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sale_items_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sale_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      payments: {
+        Row: {
+          id: string
+          sale_id: string
+          method: "cash" | "card" | "transfer" | "nequi" | "mixed"
+          amount: number
+          reference: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          sale_id: string
+          method: "cash" | "card" | "transfer" | "nequi" | "mixed"
+          amount: number
+          reference?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          sale_id?: string
+          method?: "cash" | "card" | "transfer" | "nequi" | "mixed"
+          amount?: number
+          reference?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      payment_splits: {
+        Row: {
+          id: string
+          payment_id: string
+          method: "cash" | "card" | "transfer" | "nequi" | "mixed"
+          amount: number
+        }
+        Insert: {
+          id?: string
+          payment_id: string
+          method: "cash" | "card" | "transfer" | "nequi" | "mixed"
+          amount: number
+        }
+        Update: {
+          id?: string
+          payment_id?: string
+          method?: "cash" | "card" | "transfer" | "nequi" | "mixed"
+          amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_splits_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      credits: {
+        Row: {
+          id: string
+          sale_id: string
+          customer_id: string
+          total_amount: number
+          remaining: number
+          status: "active" | "paid"
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          sale_id: string
+          customer_id: string
+          total_amount: number
+          remaining: number
+          status?: "active" | "paid"
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          sale_id?: string
+          customer_id?: string
+          total_amount?: number
+          remaining?: number
+          status?: "active" | "paid"
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credits_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "credits_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      credit_payments: {
+        Row: {
+          id: string
+          credit_id: string
+          amount: number
+          method: "cash" | "card" | "transfer" | "nequi" | "mixed"
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          credit_id: string
+          amount: number
+          method: "cash" | "card" | "transfer" | "nequi" | "mixed"
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          credit_id?: string
+          amount?: number
+          method?: "cash" | "card" | "transfer" | "nequi" | "mixed"
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credit_payments_credit_id_fkey"
+            columns: ["credit_id"]
+            isOneToOne: false
+            referencedRelation: "credits"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      inventory_transfers: {
+        Row: {
+          id: string
+          from_warehouse_id: string
+          to_warehouse_id: string
+          product_id: string
+          quantity: number
+          status: "pending" | "in_transit" | "completed" | "cancelled"
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          from_warehouse_id: string
+          to_warehouse_id: string
+          product_id: string
+          quantity: number
+          status?: "pending" | "in_transit" | "completed" | "cancelled"
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          from_warehouse_id?: string
+          to_warehouse_id?: string
+          product_id?: string
+          quantity?: number
+          status?: "pending" | "in_transit" | "completed" | "cancelled"
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_transfers_from_warehouse_id_fkey"
+            columns: ["from_warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_transfers_to_warehouse_id_fkey"
+            columns: ["to_warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_transfers_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      defect_products: {
         Row: {
           id: string
           product_id: string
           warehouse_id: string
-          movement_type: 'in' | 'out' | 'adjustment' | 'transfer'
-          quantity: number
-          reference_type: string | null
-          reference_id: string | null
-          notes: string | null
-          performed_by: string | null
+          reason: string
+          status: "pending" | "repaired" | "discarded"
+          repaired_at: string | null
+          discarded_at: string | null
           created_at: string
         }
         Insert: {
           id?: string
           product_id: string
           warehouse_id: string
-          movement_type: 'in' | 'out' | 'adjustment' | 'transfer'
-          quantity: number
-          reference_type?: string | null
-          reference_id?: string | null
-          notes?: string | null
-          performed_by?: string | null
+          reason: string
+          status?: "pending" | "repaired" | "discarded"
+          repaired_at?: string | null
+          discarded_at?: string | null
           created_at?: string
         }
         Update: {
           id?: string
           product_id?: string
           warehouse_id?: string
-          movement_type?: 'in' | 'out' | 'adjustment' | 'transfer'
-          quantity?: number
-          reference_type?: string | null
-          reference_id?: string | null
-          notes?: string | null
-          performed_by?: string | null
+          reason?: string
+          status?: "pending" | "repaired" | "discarded"
+          repaired_at?: string | null
+          discarded_at?: string | null
           created_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "stock_movements_product_id_fkey"
+            foreignKeyName: "defect_products_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "stock_movements_warehouse_id_fkey"
+            foreignKeyName: "defect_products_warehouse_id_fkey"
             columns: ["warehouse_id"]
             isOneToOne: false
             referencedRelation: "warehouses"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "stock_movements_performed_by_fkey"
-            columns: ["performed_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          }
-        ]
-      }
-      customers: {
-        Row: {
-          id: string
-          name: string
-          contact_name: string | null
-          email: string | null
-          phone: string | null
-          address: string | null
-          tax_id: string | null
-          notes: string | null
-          is_active: boolean
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          name: string
-          contact_name?: string | null
-          email?: string | null
-          phone?: string | null
-          address?: string | null
-          tax_id?: string | null
-          notes?: string | null
-          is_active?: boolean
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          name?: string
-          contact_name?: string | null
-          email?: string | null
-          phone?: string | null
-          address?: string | null
-          tax_id?: string | null
-          notes?: string | null
-          is_active?: boolean
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      orders: {
-        Row: {
-          id: string
-          order_number: string
-          order_type: 'purchase' | 'sale'
-          status: 'draft' | 'pending' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled'
-          customer_id: string | null
-          supplier_id: string | null
-          warehouse_id: string | null
-          total_amount: number
-          notes: string | null
-          created_by: string | null
-          confirmed_at: string | null
-          shipped_at: string | null
-          delivered_at: string | null
-          cancelled_at: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          order_number: string
-          order_type: 'purchase' | 'sale'
-          status?: 'draft' | 'pending' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled'
-          customer_id?: string | null
-          supplier_id?: string | null
-          warehouse_id?: string | null
-          total_amount?: number
-          notes?: string | null
-          created_by?: string | null
-          confirmed_at?: string | null
-          shipped_at?: string | null
-          delivered_at?: string | null
-          cancelled_at?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          order_number?: string
-          order_type?: 'purchase' | 'sale'
-          status?: 'draft' | 'pending' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled'
-          customer_id?: string | null
-          supplier_id?: string | null
-          warehouse_id?: string | null
-          total_amount?: number
-          notes?: string | null
-          created_by?: string | null
-          confirmed_at?: string | null
-          shipped_at?: string | null
-          delivered_at?: string | null
-          cancelled_at?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "orders_customer_id_fkey"
-            columns: ["customer_id"]
-            isOneToOne: false
-            referencedRelation: "customers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "orders_supplier_id_fkey"
-            columns: ["supplier_id"]
-            isOneToOne: false
-            referencedRelation: "suppliers"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "orders_warehouse_id_fkey"
-            columns: ["warehouse_id"]
-            isOneToOne: false
-            referencedRelation: "warehouses"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "orders_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          }
-        ]
-      }
-      order_items: {
-        Row: {
-          id: string
-          order_id: string
-          product_id: string
-          quantity: number
-          unit_price: number
-          total_price: number
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          order_id: string
-          product_id: string
-          quantity: number
-          unit_price: number
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          order_id?: string
-          product_id?: string
-          quantity?: number
-          unit_price?: number
-          created_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "order_items_order_id_fkey"
-            columns: ["order_id"]
-            isOneToOne: false
-            referencedRelation: "orders"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "order_items_product_id_fkey"
-            columns: ["product_id"]
-            isOneToOne: false
-            referencedRelation: "products"
             referencedColumns: ["id"]
           }
         ]
@@ -510,6 +546,18 @@ export type Database = {
     }
     Views: {}
     Functions: {
+      get_user_warehouse_id: {
+        Args: Record<string, never>
+        Returns: string | null
+      }
+      is_main_warehouse_user: {
+        Args: Record<string, never>
+        Returns: boolean
+      }
+      can_access_warehouse: {
+        Args: { wid: string }
+        Returns: boolean
+      }
       update_updated_at_column: {
         Args: Record<string, never>
         Returns: unknown
@@ -518,12 +566,23 @@ export type Database = {
         Args: Record<string, never>
         Returns: unknown
       }
+      update_credit_on_payment: {
+        Args: Record<string, never>
+        Returns: unknown
+      }
+      touch_inventory_updated_at: {
+        Args: Record<string, never>
+        Returns: unknown
+      }
     }
     Enums: {
-      user_role: 'admin' | 'manager' | 'operator' | 'viewer'
-      movement_type: 'in' | 'out' | 'adjustment' | 'transfer'
-      order_status: 'draft' | 'pending' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled'
-      order_type: 'purchase' | 'sale'
+      user_role: "admin" | "manager" | "operator" | "viewer"
+      warehouse_type: "main" | "satellite"
+      sale_status: "pending" | "paid" | "credit"
+      payment_method: "cash" | "card" | "transfer" | "nequi" | "mixed"
+      credit_status: "active" | "paid"
+      transfer_status: "pending" | "in_transit" | "completed" | "cancelled"
+      defect_status: "pending" | "repaired" | "discarded"
     }
     CompositeTypes: {}
   }
@@ -533,19 +592,19 @@ type PublicSchema = Database[Extract<keyof Database, "public">]
 
 export type Tables<
   PublicTableNameOrOptions extends
-    | keyof (PublicSchema['Tables'] & PublicSchema['Views'])
+    | keyof (PublicSchema["Tables"] & PublicSchema["Views"])
     | { schema: keyof Database },
   TableName extends PublicTableNameOrOptions extends { schema: keyof Database }
-    ? keyof (Database[PublicTableNameOrOptions['schema']]['Tables'] & Database[PublicTableNameOrOptions['schema']]['Views'])
+    ? keyof (Database[PublicTableNameOrOptions["schema"]]["Tables"] & Database[PublicTableNameOrOptions["schema"]]["Views"])
     : never = never
 > = PublicTableNameOrOptions extends { schema: keyof Database }
-  ? (Database[PublicTableNameOrOptions['schema']]['Tables'] & Database[PublicTableNameOrOptions['schema']]['Views'])[TableName] extends {
+  ? (Database[PublicTableNameOrOptions["schema"]]["Tables"] & Database[PublicTableNameOrOptions["schema"]]["Views"])[TableName] extends {
       Row: infer R
     }
     ? R
     : never
-  : PublicTableNameOrOptions extends keyof (PublicSchema['Tables'] & PublicSchema['Views'])
-    ? (PublicSchema['Tables'] & PublicSchema['Views'])[PublicTableNameOrOptions] extends {
+  : PublicTableNameOrOptions extends keyof (PublicSchema["Tables"] & PublicSchema["Views"])
+    ? (PublicSchema["Tables"] & PublicSchema["Views"])[PublicTableNameOrOptions] extends {
         Row: infer R
       }
       ? R
@@ -554,19 +613,19 @@ export type Tables<
 
 export type TablesInsert<
   PublicTableNameOrOptions extends
-    | keyof PublicSchema['Tables']
+    | keyof PublicSchema["Tables"]
     | { schema: keyof Database },
   TableName extends PublicTableNameOrOptions extends { schema: keyof Database }
-    ? keyof Database[PublicTableNameOrOptions['schema']]['Tables']
+    ? keyof Database[PublicTableNameOrOptions["schema"]]["Tables"]
     : never = never
 > = PublicTableNameOrOptions extends { schema: keyof Database }
-  ? Database[PublicTableNameOrOptions['schema']]['Tables'][TableName] extends {
+  ? Database[PublicTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Insert: infer I
     }
     ? I
     : never
-  : PublicTableNameOrOptions extends keyof PublicSchema['Tables']
-    ? PublicSchema['Tables'][PublicTableNameOrOptions] extends {
+  : PublicTableNameOrOptions extends keyof PublicSchema["Tables"]
+    ? PublicSchema["Tables"][PublicTableNameOrOptions] extends {
         Insert: infer I
       }
       ? I
@@ -575,19 +634,19 @@ export type TablesInsert<
 
 export type TablesUpdate<
   PublicTableNameOrOptions extends
-    | keyof PublicSchema['Tables']
+    | keyof PublicSchema["Tables"]
     | { schema: keyof Database },
   TableName extends PublicTableNameOrOptions extends { schema: keyof Database }
-    ? keyof Database[PublicTableNameOrOptions['schema']]['Tables']
+    ? keyof Database[PublicTableNameOrOptions["schema"]]["Tables"]
     : never = never
 > = PublicTableNameOrOptions extends { schema: keyof Database }
-  ? Database[PublicTableNameOrOptions['schema']]['Tables'][TableName] extends {
+  ? Database[PublicTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Update: infer U
     }
     ? U
     : never
-  : PublicTableNameOrOptions extends keyof PublicSchema['Tables']
-    ? PublicSchema['Tables'][PublicTableNameOrOptions] extends {
+  : PublicTableNameOrOptions extends keyof PublicSchema["Tables"]
+    ? PublicSchema["Tables"][PublicTableNameOrOptions] extends {
         Update: infer U
       }
       ? U
@@ -596,13 +655,13 @@ export type TablesUpdate<
 
 export type Enums<
   PublicEnumNameOrOptions extends
-    | keyof PublicSchema['Enums']
+    | keyof PublicSchema["Enums"]
     | { schema: keyof Database },
   EnumName extends PublicEnumNameOrOptions extends { schema: keyof Database }
-    ? keyof Database[PublicEnumNameOrOptions['schema']]['Enums']
+    ? keyof Database[PublicEnumNameOrOptions["schema"]]["Enums"]
     : never = never
 > = PublicEnumNameOrOptions extends { schema: keyof Database }
-  ? Database[PublicEnumNameOrOptions['schema']]['Enums'][EnumName]
-  : PublicEnumNameOrOptions extends keyof PublicSchema['Enums']
-    ? PublicSchema['Enums'][PublicEnumNameOrOptions]
+  ? Database[PublicEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : PublicEnumNameOrOptions extends keyof PublicSchema["Enums"]
+    ? PublicSchema["Enums"][PublicEnumNameOrOptions]
     : never

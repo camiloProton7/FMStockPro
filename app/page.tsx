@@ -47,9 +47,8 @@ export default async function HomePage() {
                 (w: {
                   id: string;
                   name: string;
-                  code: string;
-                  address: string | null;
-                  is_active: boolean;
+                  type: "main" | "satellite";
+                  created_at: string;
                 }) => (
                   <li
                     key={w.id}
@@ -57,22 +56,16 @@ export default async function HomePage() {
                   >
                     <div>
                       <span className="font-medium">{w.name}</span>
-                      {w.address && (
-                        <p className="text-xs text-gray-500">{w.address}</p>
-                      )}
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-900 dark:text-blue-300">
-                        {w.code}
-                      </span>
                       <span
                         className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                          w.is_active
-                            ? "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300"
-                            : "bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400"
+                          w.type === "main"
+                            ? "bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300"
+                            : "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300"
                         }`}
                       >
-                        {w.is_active ? "Activo" : "Inactivo"}
+                        {w.type === "main" ? "Principal" : "Satélite"}
                       </span>
                     </div>
                   </li>
